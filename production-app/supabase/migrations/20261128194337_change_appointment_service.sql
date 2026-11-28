@@ -12,6 +12,7 @@ begin
  bid:=aesthenda_private.appointment_context(p_actor);
  if p_id is null or p_service is null or p_date is null or p_date<'2000-01-01'::date or p_date>'2100-12-31'::date then raise exception 'INVALID_INPUT';end if;
  state:=aesthenda_private.appointment_move_state(p_actor,p_id);
+ prior_plan:=state->'service'->'plan';
  select service_id into current_service from public.appointments where id=p_id;
  if current_service=p_service then raise exception 'NO_SERVICE_CHANGE';end if;
  if (select start_at from public.appointments where id=p_id)<=statement_timestamp() then raise exception 'APPOINTMENT_REQUIRES_REVIEW';end if;
@@ -27,7 +28,7 @@ begin
 end $$;
 
 create function aesthenda_private.change_appointment_service_v1(p_actor uuid,p_key uuid,p_id uuid,p_revision integer,p_service uuid,p_start timestamptz,p_token text) returns uuid language plpgsql security definer set search_path=pg_catalog as $$
-declare bid uuid; prior public.appointments%rowtype; state jsonb; service jsonb; replay aesthenda_private.appointment_requests%rowtype; fingerprint text; hours jsonb; zone text; finish timestamptz; snapshot jsonb;
+declare bid uuid; prior public.appointments%rowtype; state jsonb; service jsonb; replay aesthenda_private.appointment_requests%rowtype; fingerprint text; hours jsonb; zone text; finish timestamptz; snapshot jsonb; prior_plan jsonb;
 begin
  bid:=aesthenda_private.appointment_context(p_actor);
  if p_key is null or p_id is null or p_revision is null or p_revision<1 or p_service is null or p_start is null or not isfinite(p_start) or p_token is null or p_token !~ '^[0-9a-f]{32}$' then raise exception 'INVALID_INPUT';end if;
@@ -55,7 +56,7 @@ begin
  delete from public.appointment_segments where appointment_id=p_id;
  perform aesthenda_private.sync_timing_segments(p_id);
  insert into aesthenda_private.appointment_requests values(bid,p_key,fingerprint,p_id);
- insert into public.audit_events(business_id,actor_id,entity_type,entity_id,action,metadata) values(bid,p_actor,'Appointment',p_id,'changeAppointmentService',jsonb_build_object('action_version',1,'request_key',p_key,'source','professional','prior_revision',prior.revision,'new_revision',prior.revision+1,'prior_service_id',prior.service_id,'service_id',p_service,'prior_service_name',prior.service_snapshot->>'name','service_name',service->>'name','prior_price_cents',prior.service_snapshot->'priceCents','price_cents',service->'priceCents','prior_start_at',prior.start_at,'prior_end_at',prior.end_at,'start_at',p_start,'end_at',finish,'timezone',zone,'financial_outcome','no_payment_processed'));
+ insert into public.audit_events(business_id,actor_id,entity_type,entity_id,action,metadata) values(bid,p_actor,'Appointment',p_id,'changeAppointmentService',jsonb_build_object('action_version',1,'request_key',p_key,'source','professional','prior_revision',prior.revision,'new_revision',prior.revision+1,'prior_service_id',prior.service_id,'service_id',p_service,'prior_service_name',prior.service_snapshot->>'name','service_name',service->>'name','prior_price_cents',prior.service_snapshot->'priceCents','price_cents',service->'priceCents','prior_timing_plan',prior_plan,'timing_plan',service->'plan','prior_start_at',prior.start_at,'prior_end_at',prior.end_at,'start_at',p_start,'end_at',finish,'timezone',zone,'financial_outcome','no_payment_processed'));
  return p_id;
 end $$;
 
