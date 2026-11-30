@@ -1,20 +1,17 @@
 /* Page 2 direction: warm neutrals, sage accents, and dimensional cards. */
 .ae-dashboard:not(.workspace-matched) {
-  --ae-ivory: #eeebe2;
-  --ae-paper: #fffdf8;
-  --ae-plum: #3e3b31;
+  --ae-ivory: var(--ae-studio-page);
+  --ae-paper: var(--ae-studio-paper);
+  --ae-plum: var(--ae-studio-ink);
   --ae-muted: #756f64;
   --ae-line: #d8d2c6;
-  background:
-    radial-gradient(ellipse at 97% 0, rgba(224, 232, 216, .56), transparent 24rem),
-    radial-gradient(ellipse at 4% 88%, rgba(236, 227, 207, .34), transparent 28rem),
-    var(--ae-ivory);
+  background: var(--ae-ivory);
   color: var(--ae-plum);
 }
 
 .ae-dashboard .ae-stat {
   position: relative;
-  border-radius: 14px;
+  border-radius: var(--ae-studio-radius);
   box-shadow:
     0 14px 30px rgba(52, 48, 38, .22),
     0 4px 9px rgba(52, 48, 38, .11),
@@ -22,7 +19,7 @@
 }
 
 .ae-dashboard .ae-card {
-  border-radius: 16px;
+  border-radius: var(--ae-studio-radius);
   box-shadow:
     0 16px 36px rgba(52, 48, 38, .20),
     0 4px 10px rgba(52, 48, 38, .10);
@@ -38,7 +35,7 @@
 .ae-dashboard .ae-up-next::after { display: none; }
 
 .ae-dashboard:not(.workspace-matched) .sn-sidebar {
-  background: #eae6dc;
+  background: var(--ae-studio-sidebar);
   border-color: #d8d2c6;
   color: #3e3b31;
 }
@@ -72,15 +69,15 @@
 .ae-dashboard:not(.workspace-matched) .ae-page-header > div > p:last-child { color: #625e55; }
 
 .ae-dashboard .ae-button {
-  border-radius: 10px;
+  border-radius: var(--ae-studio-radius);
   font-weight: 550;
   box-shadow: 0 2px 4px rgba(49, 46, 37, .08);
 }
 
 .ae-dashboard:not(.workspace-matched) a.ae-primary,
 .ae-dashboard:not(.workspace-matched) .ae-up-next .ae-primary {
-  background: #6e694a;
-  border-color: #6e694a;
+  background: var(--ae-studio-olive);
+  border-color: var(--ae-studio-olive);
   color: #fffdf8;
   box-shadow: 0 4px 10px rgba(49, 46, 37, .2);
 }
@@ -93,13 +90,11 @@
 
 .ae-dashboard:not(.workspace-matched) .ae-stat {
   border: 1px solid #d6d0c4;
-  background:
-    radial-gradient(ellipse at 100% 100%, rgba(229, 234, 220, .72), transparent 34%),
-    var(--ae-paper);
+  background: var(--ae-paper);
 }
 
 .ae-dashboard:not(.workspace-matched) .ae-stat-icon {
-  border-radius: 11px;
+  border-radius: var(--ae-studio-radius);
   background: #ece8dc;
   color: #706a4d;
 }
@@ -124,10 +119,7 @@
 .ae-dashboard:not(.workspace-matched) .ae-up-next {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 100% 100%, rgba(229, 234, 220, .82), transparent 30%),
-    radial-gradient(ellipse at 0 100%, rgba(241, 234, 218, .68), transparent 28%),
-    var(--ae-paper);
+  background: var(--ae-paper);
   border-color: #d6d0c4;
   color: #3e3b31;
 }
@@ -140,7 +132,7 @@
 .ae-dashboard:not(.workspace-matched) .ae-up-next .ae-empty-icon {
   background: #e7ecde;
   border: 1px solid #d9e1d0;
-  border-radius: 15px;
+  border-radius: var(--ae-studio-radius);
   color: #65724f;
 }
 
@@ -156,7 +148,7 @@
 }
 .ae-dashboard:not(.workspace-matched) .ae-shortcut-icon {
   background: #ece9df;
-  color: #6e694a;
+  color: var(--ae-studio-olive);
   border: 1px solid #e1dccf;
 }
 .ae-dashboard:not(.workspace-matched) .ae-visit-next { background: #f4f5ee; box-shadow: inset 3px 0 #879474; }
@@ -180,3 +172,22 @@
     box-shadow: 0 11px 26px rgba(52, 48, 38, .18), 0 3px 8px rgba(52, 48, 38, .09);
   }
 }
+
+.ae-dashboard .ae-page-header h1,
+.ae-dashboard .ae-section-header h2,
+.ae-dashboard .ae-next-content h2,
+.ae-dashboard .ae-next-content .ae-next-time {
+  font-family: var(--ae-studio-serif);
+}
+
+.ae-dashboard .ae-page-header > div > p:last-child { font-style: italic; }
+.ae-dashboard .ae-next-content .ae-next-time {
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
+  line-height: 1.15;
+  margin: 0 0 5px;
+}
+
+.ae-dashboard:not(.workspace-matched) .ae-stat:nth-child(1),
+.ae-dashboard:not(.workspace-matched) .ae-up-next { background: #f3f4ea; }
+.ae-dashboard:not(.workspace-matched) .ae-stat:nth-child(2) { background: #fbf0e8; }
+.ae-dashboard:not(.workspace-matched) .ae-stat:nth-child(3) { background: #faf3e4; }

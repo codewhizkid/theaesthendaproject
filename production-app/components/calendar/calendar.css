@@ -47,3 +47,69 @@
 
 /* Keep event labels, processing controls and drag previews below sticky dates. */
 .ac-day-body{isolation:isolate;z-index:0}
+
+.ac-calendar-surface { display: grid; gap: 14px; }
+.ac-calendar-surface .ac-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ac-calendar-surface .ac-range {
+  font: 650 clamp(1rem, 2vw, 1.25rem)/1.3 var(--ae-studio-serif);
+}
+.ac-calendar-surface .ac-view-controls {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px 16px;
+  margin: 0;
+}
+.ac-date-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ac-date-popover { position: relative; }
+.ac-date-popover summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ac-date-popover .ac-date-jump {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 8;
+  min-width: min(220px, calc(100vw - 48px));
+  padding: 12px;
+  background: var(--workspace-panel, var(--ae-studio-paper));
+  border: 1px solid var(--workspace-line, var(--ae-studio-line));
+  border-radius: var(--ae-studio-radius);
+  box-shadow: var(--ae-studio-shadow);
+}
+.ac-calendar-surface :is(.ac-scroll, .ac-toolbar a, .ac-toolbar input, .ac-toolbar button) {
+  border-radius: var(--ae-studio-radius);
+}
+.ac-calendar-surface .ac-toolbar a { padding-inline: 10px; }
+.ac-calendar-surface .ac-new-appointment { margin-inline-start: auto; }
+.aw-workspace:not(.workspace-matched) .ac-view a[aria-current=page] { background: var(--ae-studio-olive); }
+.aw-workspace:not(.workspace-matched) .ac-day-heading[data-today] { background: #e9eddf; }
+.aw-workspace:not(.workspace-matched) .ac-quarter-line { border-top-color: #eeece6; }
+
+@media (max-width: 560px) {
+  .ac-calendar-surface .ac-toolbar { align-items: flex-start; }
+  .ac-calendar-surface .ac-view-controls { width: 100%; }
+  .ac-calendar-surface .ac-new-appointment { margin-inline-start: 0; }
+  .ac-date-popover .ac-date-jump { position: static; }
+}
+
+
+.ac-workspace-dialog {
+  border-radius: var(--ae-studio-radius);
+  box-shadow: var(--ae-studio-shadow);
+}
+
+@media (min-width: 901px) {
+  .ac-calendar-surface .ac-grid.ac-week { min-width: 880px; }
+}

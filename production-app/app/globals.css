@@ -44,3 +44,86 @@ button,input,select,textarea{font-family:inherit;font-variant-numeric:tabular-nu
 .aw-workspace .ab-booking-layout:has(.ab-booking-day){grid-template-columns:minmax(0,1fr)}@media(min-width:1250px){.aw-workspace .ab-booking-layout:has(.ab-booking-day){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
 
 .sn-skip-link{position:fixed;top:12px;left:12px;z-index:50;transform:translateY(-200%);padding:12px 16px;border-radius:8px;background:#382b3c;color:white}.sn-skip-link:focus{transform:translateY(0)}
+
+/* Shared workspace styling. Salon-selected colors are handled by workspace-appearance.css. */
+:root {
+  --ae-studio-page: #faf9f6;
+  --ae-studio-sidebar: #f3f0e9;
+  --ae-studio-paper: #fffefa;
+  --ae-studio-ink: #292820;
+  --ae-studio-muted: #605e52;
+  --ae-studio-line: #dcd8ce;
+  --ae-studio-olive: #50582b;
+  --ae-studio-sage: #e2e8d2;
+  --ae-studio-radius: 5px;
+  --ae-studio-shadow: 0 4px 8px #30291920, 0 12px 23px #3029192a;
+  --ae-studio-serif: var(--font-lora), Georgia, serif;
+}
+
+.aw-workspace:not(.workspace-matched),
+.aw-workspace:not(.workspace-matched) .aw-page {
+  background: var(--ae-studio-page);
+  color: var(--ae-studio-ink);
+}
+
+:is(.aw-workspace, .ae-dashboard):not(.workspace-matched) .sn-sidebar {
+  background: var(--ae-studio-sidebar);
+  border-color: var(--ae-studio-line);
+  color: var(--ae-studio-ink);
+}
+
+:is(.aw-workspace, .ae-dashboard):not(.workspace-matched) .sn-nav-item[aria-current=page] {
+  background: var(--ae-studio-sage);
+  color: #35401e;
+}
+
+.sn-nav-item,
+.aw-page :is(.aw-primary, .aw-secondary, .aw-category, .ac-button, .ab-choice, .ab-time),
+.aw-page :is(input:not([type=checkbox], [type=radio], [type=color]), select, textarea):not(.bp-page *) {
+  border-radius: var(--ae-studio-radius);
+}
+
+.aw-page-heading h1 {
+  font-family: var(--ae-studio-serif);
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+
+.aw-page .aw-description { max-width: 66ch; }
+.aw-page .aw-back { min-height: 36px; }
+.aw-page .aw-panel,
+.aw-page .aw-service-surface {
+  border-radius: var(--ae-studio-radius);
+  box-shadow: var(--ae-studio-shadow);
+}
+
+.aw-workspace:not(.workspace-matched) .aw-panel {
+  background: var(--ae-studio-paper);
+  border-color: var(--ae-studio-line);
+}
+
+.aw-workspace:not(.workspace-matched) .aw-group-heading {
+  background: #f5f3ed;
+  border-color: var(--ae-studio-line);
+}
+
+.aw-workspace:not(.workspace-matched) .aw-primary {
+  background: var(--ae-studio-olive);
+  color: #fff;
+}
+
+.aw-workspace:not(.workspace-matched) .aw-secondary {
+  background: var(--ae-studio-paper);
+  border-color: var(--ae-studio-line);
+}
+
+
+@media (min-width: 901px) {
+  .aw-workspace,
+  .ae-dashboard:not(.ae-fallback) {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+.aw-page .aw-setting-group,
+.aw-page .aw-row { border-color: var(--workspace-line, var(--ae-studio-line)); }

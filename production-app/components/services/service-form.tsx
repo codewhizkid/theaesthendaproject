@@ -63,7 +63,7 @@ export function ServiceForm({requestKey,service,serviceTypes=[],overlapServices=
  <div className="rounded-xl bg-[#e9eee5] p-4" role="status"><strong>Total visit: {total} minutes</strong><p className="mt-1 text-sm">Open processing windows: {released} min</p>{total>1440&&<p className="text-red-800">Keep the visit within 1,440 minutes.</p>}</div>
  
  {service&&<p className="text-sm text-stone-600">Changes apply to new bookings. Existing appointments keep their booked steps, timing and price.</p>}
- <div className="flex flex-wrap items-center gap-4 border-t border-stone-200 pt-5"><button disabled={pending||total<1||total>1440} className="min-h-11 rounded-lg bg-[#382b3c] px-5 py-3 text-white disabled:opacity-60">{pending?'Saving…':service?'Save service changes':'Save service'}</button><Link href={service?`/services/${service.id}`:'/services'} className="inline-flex min-h-11 items-center underline">Cancel</Link></div>
+ <div className="flex flex-wrap items-center gap-4 border-t border-stone-200 pt-5"><button disabled={pending||total<1||total>1440} className="aw-primary disabled:opacity-60">{pending?'Saving…':service?'Save service changes':'Save service'}</button><Link href={service?`/services/${service.id}`:'/services'} className="inline-flex min-h-11 items-center underline">Cancel</Link></div>
  </fieldset><p role="alert">{state.message}</p></form>;
 }
 export function ArchiveServiceForm({id}:{id:string}){

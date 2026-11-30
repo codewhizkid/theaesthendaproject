@@ -13,3 +13,21 @@
 .bp-details-fields label.bp-check-choice{display:flex;align-items:flex-start;gap:12px;font-weight:500;line-height:1.5}.bp-details-fields .bp-check-choice input[type=checkbox]{width:20px;height:20px;min-height:20px;flex:0 0 20px;margin:2px 0 0;padding:0;accent-color:var(--bp-accent)}
 
 .ca-workspace-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 20px;text-decoration:none}
+
+.bp-page:not(.bp-themed) {
+  --bp-ink: var(--ae-studio-ink);
+  --bp-muted: var(--ae-studio-muted);
+  --bp-accent: var(--ae-studio-olive);
+  background: var(--ae-studio-page);
+}
+.bp-page:not(.bp-themed) .bp-header { background: var(--ae-studio-page); }
+.bp-page:not(.bp-themed) .bp-service[data-selected=true] { background: #f1f4e8; }
+.bp-page:not(.bp-themed) :is(.bp-summary, .bp-review-card) {
+  background: var(--ae-studio-paper);
+  border-color: var(--ae-studio-line);
+}
+.bp-page :is(.bp-service, .bp-summary, .bp-review-card, .bp-time, .bp-entry-choice,
+  .bp-primary, .bp-secondary, .bp-search input, .bp-date input, .bp-details-fields input):not([type=checkbox], [type=radio]) {
+  border-radius: var(--ae-studio-radius);
+}
+.bp-page :is(.bp-summary, .bp-review-card) { box-shadow: var(--ae-studio-shadow); }

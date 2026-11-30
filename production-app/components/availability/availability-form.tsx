@@ -27,7 +27,7 @@ export function AvailabilityForm({schedule,requestKey,timezones}:{schedule:Weekl
     </fieldset>;
    })}
    <p className="text-sm text-stone-600">Add separate periods for breaks or split shifts. An end time of 12:00 AM means midnight at the end of that day. Split overnight hours across two days. Remove every period on a day to mark it closed.</p>
-   <button className="rounded-lg bg-[#382b3c] px-5 py-3 text-white">{pending?'Saving…':'Save weekly hours'}</button>
+   <button className="aw-primary">{pending?'Saving…':'Save weekly hours'}</button>
   </fieldset>
   <p role="alert" className="text-sm">{state.message}</p>
   <button type="button" className="text-sm underline" onClick={()=>window.location.reload()}>Reload saved hours</button>
