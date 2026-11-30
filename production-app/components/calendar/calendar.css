@@ -113,3 +113,19 @@
 @media (min-width: 901px) {
   .ac-calendar-surface .ac-grid.ac-week { min-width: 880px; }
 }
+
+.ac-appointment-summary {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--workspace-panel, var(--ae-studio-paper));
+  border: 1px solid var(--workspace-line, var(--ae-studio-line));
+  border-radius: var(--ae-studio-radius);
+}
+.ac-appointment-status {
+  padding: 4px 8px;
+  border: 1px solid var(--workspace-line, var(--ae-studio-line));
+  border-radius: var(--ae-studio-radius);
+  font-size: .875rem;
+}
