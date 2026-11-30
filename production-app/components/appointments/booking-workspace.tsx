@@ -2,7 +2,7 @@ import '@/components/calendar/calendar.css';
 import {WorkspacePage,WorkspacePanel} from '@/components/layout/workspace-page';
 import {BookingPicker} from './booking-picker';
 import type {CalendarContext,AppointmentSearch} from '@/lib/calendar/navigation';
-import {parsePreferredMinute} from '@/lib/calendar/availability';
+import {parsePreferredMinute,parseProcessingWindow} from '@/lib/calendar/availability';
 import {randomUUID} from 'node:crypto';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
@@ -23,7 +23,7 @@ export async function AppointmentBookingWorkspace({searchParams,calendar}:{searc
  const selectedClient=candidateClient?.status==='archived'?undefined:candidateClient;
  if(selectedClient&&!directory.clients.some(c=>c.id===selectedClient.id))directory.clients.unshift(selectedClient);
  const service=typeof params.service==='string'&&uuid(params.service)&&availableServices.some(s=>s.id===params.service)?params.service:'';
- const content=!schedule.timezone?<p><Link href="/availability" className="underline">Save your availability and time zone</Link> before adding an appointment.</p>:<BookingPicker initialClients={{clients:directory.clients.map(({id,firstName,lastName,email,phone})=>({id,firstName,lastName,email,phone})),hasMore:directory.hasMore,message:''}} initialQuery={q} initialClient={selectedClient?{id:selectedClient.id,firstName:selectedClient.firstName,lastName:selectedClient.lastName,email:selectedClient.email,phone:selectedClient.phone}:undefined} services={availableServices} initialService={service} initialDate={schedule.date} preferredMinute={preferredMinute??undefined} calendar={calendar} requestKey={randomUUID()}/>;
+ const content=!schedule.timezone?<p><Link href="/availability" className="underline">Save your availability and time zone</Link> before adding an appointment.</p>:<BookingPicker initialClients={{clients:directory.clients.map(({id,firstName,lastName,email,phone})=>({id,firstName,lastName,email,phone})),hasMore:directory.hasMore,message:''}} initialQuery={q} initialClient={selectedClient?{id:selectedClient.id,firstName:selectedClient.firstName,lastName:selectedClient.lastName,email:selectedClient.email,phone:selectedClient.phone}:undefined} services={availableServices} initialService={service} initialDate={schedule.date} preferredMinute={preferredMinute??undefined} processingWindow={calendar?parseProcessingWindow(params.minute,params.gapEnd):undefined} calendar={calendar} requestKey={randomUUID()}/>;
  const description=`Choose a client, service, and time${schedule.timezone?` · ${schedule.timezone.replaceAll('_',' ')}`:''}`;
  if(calendar)return <section className="ac-popup-content"><div className="space-y-6"><header><h1 className="font-serif text-3xl">New appointment</h1><p className="aw-description">{description}</p></header>{content}</div></section>;
  return <WorkspacePage title="New appointment" wide businessName={business.businessName} description={description}><WorkspacePanel>{content}</WorkspacePanel></WorkspacePage>;

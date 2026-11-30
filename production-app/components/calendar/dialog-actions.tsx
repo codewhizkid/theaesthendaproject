@@ -11,5 +11,14 @@ export function PopupActions({children}:{children:ReactNode}){
 }
 export function DialogActionLayout({children,onClose,disabled=false,closeLabel='Close'}:{children:ReactNode;onClose:()=>void;disabled?:boolean;closeLabel?:string}){
  const [root,setRoot]=useState<HTMLDivElement|null>(null);
- return <DialogActionsRoot.Provider value={root}><div className="ac-dialog-body">{children}</div><footer className="ac-dialog-footer"><div className="ac-dialog-footer-actions" ref={setRoot} inert={disabled}/><button type="button" className="ac-button" disabled={disabled} onClick={onClose}>{closeLabel}</button></footer></DialogActionsRoot.Provider>;
+ const [dock,setDock]=useState<'left'|'right'|'bottom'>();
+ return <DialogActionsRoot.Provider value={root}><div className="ac-dialog-body" data-dock={dock}>
+  <div className="ac-dock-controls" role="group" aria-label="Move calendar panel">
+   {(['left','right','bottom'] as const).map(side=><button
+    type="button" key={side} disabled={disabled} aria-pressed={dock===side}
+    onClick={()=>setDock(side)}
+   >{side==='left'?'Left':side==='right'?'Right':'Bottom'}</button>)}
+  </div>
+  {children}
+ </div><footer className="ac-dialog-footer"><div className="ac-dialog-footer-actions" ref={setRoot} inert={disabled}/><button type="button" className="ac-button" disabled={disabled} onClick={onClose}>{closeLabel}</button></footer></DialogActionsRoot.Provider>;
 }

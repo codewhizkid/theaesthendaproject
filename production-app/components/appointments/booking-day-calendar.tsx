@@ -4,7 +4,7 @@ import {loadBookingDay} from '@/app/appointments/lookup-actions';
 import {CalendarGrid} from '@/components/calendar/calendar-grid';
 import {validDate} from '@/lib/appointments/input';
 import {dateLabel,localDate} from '@/lib/calendar/display';
-export function BookingDayCalendar({date,onSelectTime,disabled}:{date:string;onSelectTime:(date:string,minute:number)=>void;disabled:boolean}){
+export function BookingDayCalendar({date,onSelectTime,disabled}:{date:string;onSelectTime:(date:string,minute:number,gapEnd?:number)=>void;disabled:boolean}){
  const [retry,setRetry]=useState(0);const key=`${date}-${retry}`;const [response,setResponse]=useState<{key:string;data:Awaited<ReturnType<typeof loadBookingDay>>}|null>(null);const refresh=useCallback(()=>setRetry(value=>value+1),[]);
  useEffect(()=>{if(!validDate(date))return;let active=true;loadBookingDay(date).then(data=>{if(active)setResponse({key,data});}).catch(()=>{if(active)setResponse({key,data:{day:null,processingEnabled:false,message:'Could not load this day. Try again.'}});});return()=>{active=false;};},[date,key]);
  const current=response?.key===key?response.data:null;

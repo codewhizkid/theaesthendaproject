@@ -12,3 +12,14 @@ export function parsePreferredMinute(value:unknown):number|null{return typeof va
 export function calendarMinute(raw:number):number{
  return Number.isFinite(raw)?Math.max(0,Math.min(1425,Math.floor(raw/15)*15)):540;
 }
+
+export type ProcessingWindow={start:number;end:number};
+export function parseProcessingWindow(minute:unknown,end:unknown):ProcessingWindow|undefined {
+ const start=parsePreferredMinute(minute);
+ if(start===null||typeof end!=='string'||!/^\d{1,4}$/.test(end))return undefined;
+ const finish=Number(end);
+ return finish>start&&finish<=1440?{start,end:finish}:undefined;
+}
+export function fitsProcessingWindow(minute:number,duration:number,window:ProcessingWindow){
+ return duration>0&&minute>=window.start&&minute+duration<=window.end;
+}

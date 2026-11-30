@@ -129,3 +129,66 @@
   border-radius: var(--ae-studio-radius);
   font-size: .875rem;
 }
+
+/* Keep the schedule visible and let the user dock the panel away from the time being edited. */
+.ac-dialog:has(> .ac-dialog-body) {
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(32rem, 48vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  box-shadow: var(--ae-studio-shadow);
+}
+.ac-dialog:has(> .ac-dialog-body[data-dock="left"]) { inset: 0 auto 0 0; }
+.ac-dialog:has(> .ac-dialog-body[data-dock="bottom"]) {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: 64dvh;
+}
+.ac-dialog:has(> .ac-dialog-body)::backdrop { background: #24182822; }
+.ac-dock-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 6px 12px;
+}
+.ac-dialog .ac-dock-controls button {
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--workspace-line, var(--ae-studio-line));
+  border-radius: var(--ae-studio-radius);
+  font-size: .875rem;
+}
+.ac-dock-controls button[aria-pressed="true"] {
+  background: var(--workspace-accent, var(--ae-studio-olive));
+  color: var(--workspace-on-accent, white);
+}
+@media (max-width: 700px) {
+  .ac-dialog:has(> .ac-dialog-body:not([data-dock])),
+  .ac-dialog:has(> .ac-dialog-body[data-dock="bottom"]) {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: 64dvh;
+  }
+  .ac-dialog:has(> .ac-dialog-body:is([data-dock="left"], [data-dock="right"])) {
+    width: min(24rem, 82vw);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-dialog:has(> .ac-dialog-body)[open] { animation: ac-panel-in .18s ease-out; --panel-from-x: 1rem; }
+  .ac-dialog:has(> .ac-dialog-body[data-dock="left"])[open] { --panel-from-x: -1rem; }
+  .ac-dialog:has(> .ac-dialog-body[data-dock="bottom"])[open] { --panel-from-x: 0px; --panel-from-y: 1rem; }
+  @media (max-width: 700px) {
+    .ac-dialog:has(> .ac-dialog-body:not([data-dock]))[open] { --panel-from-x: 0px; --panel-from-y: 1rem; }
+  }
+  @keyframes ac-panel-in {
+    from { opacity: 0; transform: translate(var(--panel-from-x), var(--panel-from-y, 0px)); }
+  }
+}

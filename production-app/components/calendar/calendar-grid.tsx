@@ -13,7 +13,7 @@ import {CalendarChangeDialog,type CalendarDraft} from './calendar-change-dialog'
 import {BlockDialog,type BlockDraft} from './block-dialog';
 import {EmptyTimeDialog} from './empty-time-dialog';
 import './calendar.css';
-export function CalendarGrid({days,today,calendar,onSelectTime,onChanged}:{onSelectTime?:(date:string,minute:number)=>void;onChanged?:()=>void;calendar:CalendarContext;days:(DaySchedule&{hours:CalendarHours;blocks:CalendarBlock[]})[];today:string}){
+export function CalendarGrid({days,today,calendar,onSelectTime,onChanged}:{onSelectTime?:(date:string,minute:number,gapEnd?:number)=>void;onChanged?:()=>void;calendar:CalendarContext;days:(DaySchedule&{hours:CalendarHours;blocks:CalendarBlock[]})[];today:string}){
  const router=useRouter();
  const [bodies]=useState(()=>new Map<string,HTMLDivElement>());
  const [draft,setDraft]=useState<CalendarDraft|null>(null);
@@ -22,7 +22,7 @@ export function CalendarGrid({days,today,calendar,onSelectTime,onChanged}:{onSel
  const [notice,setNotice]=useState('');
  const saved=useCallback(()=>{setDraft(null);setNotice('Appointment updated.');onChanged?.();router.refresh();},[router,onChanged]);
  const blockSaved=useCallback(()=>{setBlockDraft(null);setNotice('Blocked time updated.');onChanged?.();router.refresh();},[router,onChanged]);
- function bookTime(date:string,minute:number){if(onSelectTime)onSelectTime(date,minute);else router.push(calendarHref(calendar,'book',{date,minute:String(minute)}),{scroll:false});}
+ function bookTime(date:string,minute:number,gapEnd:number){if(onSelectTime)onSelectTime(date,minute,gapEnd);else router.push(calendarHref(calendar,'book',{date,minute:String(minute),gapEnd:String(gapEnd)}),{scroll:false});}
  function preserveEmptyTimeClick(event:MouseEvent<HTMLDivElement>){
   // Focusing a tall scrollable day can move the grid before click coordinates resolve.
   // Keep pointer clicks stable while retaining normal Tab/Enter keyboard access.

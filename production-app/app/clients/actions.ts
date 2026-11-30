@@ -23,7 +23,7 @@ export async function saveClientAction(_previous:ClientActionState,form:FormData
  revalidatePath('/clients');revalidatePath(`/clients/${id}`);
  revalidatePath('/calendar');const calendar=calendarActionContext(form);const returnAppointment=String(form.get('returnAppointment')??'');
  if(form.get('afterSave')==='book'&& !calendar)redirect(`/appointments?client=${id}`);
- if(calendar&&(form.get('afterSave')==='book'||form.get('returnToBooking')==='yes'&&form.get('afterSave')!=='profile')){const date=String(form.get('bookDate')??''),service=String(form.get('bookService')??''),minute=String(form.get('bookMinute')??'');redirect(calendarHref(calendar,'book',{client:id,date:validDate(date)?date:undefined,service:uuid(service)?service:undefined,minute:/^\d{1,4}$/.test(minute)&&Number(minute)<1440?minute:undefined}));}
+ if(calendar&&(form.get('afterSave')==='book'||form.get('returnToBooking')==='yes'&&form.get('afterSave')!=='profile')){const date=String(form.get('bookDate')??''),service=String(form.get('bookService')??''),minute=String(form.get('bookMinute')??''),gapEnd=String(form.get('bookGapEnd')??'');redirect(calendarHref(calendar,'book',{client:id,date:validDate(date)?date:undefined,service:uuid(service)?service:undefined,minute:/^\d{1,4}$/.test(minute)&&Number(minute)<1440?minute:undefined,gapEnd:/^\d{1,4}$/.test(gapEnd)&&Number(gapEnd)<=1440?gapEnd:undefined}));}
  redirect(calendar?calendarHref(calendar,'client',{id,saved:'1',returnAppointment}):`/clients/${id}?saved=1`);
 }
 
