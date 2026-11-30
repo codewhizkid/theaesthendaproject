@@ -12,7 +12,6 @@ begin
  bid:=aesthenda_private.appointment_context(p_actor);
  if p_id is null or p_service is null or p_date is null or p_date<'2000-01-01'::date or p_date>'2100-12-31'::date then raise exception 'INVALID_INPUT';end if;
  state:=aesthenda_private.appointment_move_state(p_actor,p_id);
- prior_plan:=state->'service'->'plan';
  select service_id into current_service from public.appointments where id=p_id;
  if current_service=p_service then raise exception 'NO_SERVICE_CHANGE';end if;
  if (select start_at from public.appointments where id=p_id)<=statement_timestamp() then raise exception 'APPOINTMENT_REQUIRES_REVIEW';end if;
@@ -44,6 +43,7 @@ begin
  perform 1 from public.clients where id=prior.client_id for share;
  state:=aesthenda_private.appointment_move_state(p_actor,p_id);
  if state->>'token' is null then raise exception 'STALE_APPOINTMENT';end if;
+ prior_plan:=state->'service'->'plan';
  perform 1 from public.services where id=p_service for share;
  service:=aesthenda_private.appointment_service(p_service);
  zone:=state->>'timezone';

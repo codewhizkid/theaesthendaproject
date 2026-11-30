@@ -34,6 +34,7 @@ try {
  run(['--test','tests/date-hours-database.test.mjs'],env);
  run(['--test','tests/appointments-database.test.mjs'],env);
  run(['--test','tests/reschedule-database.test.mjs'],env);
+ run(['--test','tests/change-service-database.test.mjs'],env);
  run(['--test','tests/calendar-changes-database.test.mjs'],env);
  run(['--test','tests/blocks-database.test.mjs'],env);
  run(['--test','tests/calendar-undo-database.test.mjs'],env);
