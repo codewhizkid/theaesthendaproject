@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import {useActionState,useState,useRef} from 'react';
 import Link from 'next/link';

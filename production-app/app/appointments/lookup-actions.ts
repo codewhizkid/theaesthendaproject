@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use server';
 import {requireUser} from '@/lib/supabase/require-user';
 import {readClients,clientContactMatches} from '@/lib/clients/persistence';

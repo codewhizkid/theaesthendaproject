@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 import {validDate,uuid} from '../appointments/input.ts';
 export type CalendarContext={date:string;view:'day'|'week'};
 export type AppointmentSearch={date?:string;client?:string;service?:string;q?:string;minute?:string;saved?:string;rescheduled?:string;serviceChanged?:string;section?:string;page?:string;returnAppointment?:string};

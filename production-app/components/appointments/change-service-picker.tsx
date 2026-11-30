@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import {useActionState,useState,useId} from 'react';
 import {changeAppointmentService} from '@/app/appointments/actions';

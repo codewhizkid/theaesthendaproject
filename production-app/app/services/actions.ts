@@ -11,7 +11,7 @@ export async function createService(_previous: {message: string},form: FormData)
   catch(error) { return {message:error instanceof Error?error.message:'Check the service details.'}; }
   let id;
   try { id=await saveService(user.id,input); }
-  catch(error) { return {message:error instanceof Error&&error.message.includes('STALE_SERVICE')?'This service changed in another tab. Refresh before editing again.':'Could not save this service. Retry with the same details, or refresh to start again.'}; }
+  catch(error) { if(error instanceof Error&&error.message.includes('OVERLAP_SERVICE_UNAVAILABLE')) return {message:'One of the selected services is no longer available. Refresh to update your choices.'}; return {message:error instanceof Error&&error.message.includes('STALE_SERVICE')?'This service changed in another tab. Refresh before editing again.':'Could not save this service. Retry with the same details, or refresh to start again.'}; }
   revalidatePath('/services');revalidatePath(`/services/${id}`);revalidatePath('/appointments');revalidatePath('/calendar');
   redirect(`/services/${id}?saved=1`);
 }

@@ -1,5 +1,5 @@
 export const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
-export type ServiceStep={label:string;kind:'active'|'processing';durationMinutes:number;released:boolean};
+export type ServiceStep={label:string;kind:'active'|'processing';durationMinutes:number;released:boolean;allowedOverlapServiceIds?:string[]};
 export type ServiceInput = {serviceType:string; requestKey: string; id:string|null;revision:number;steps:ServiceStep[]; name: string; description: string; durationMinutes: number; priceCents: number };
 export type Service = {serviceType:string; id: string; name: string; description: string; durationMinutes: number; priceCents: number; currency: 'USD'; status: 'draft' | 'archived';revision:number;steps:ServiceStep[] };
 export function parseService(form: FormData): ServiceInput {
@@ -14,7 +14,12 @@ export function parseService(form: FormData): ServiceInput {
   const raw=String(form.get('steps')??'');
   if(raw){try{steps=JSON.parse(raw);}catch{throw new Error('Check the service steps.');}
    if(!Array.isArray(steps)||steps.length<1||steps.length>20||steps.some(step=>!step||typeof step.label!=='string'||!step.label.trim()||step.label.trim().length>80||!['active','processing'].includes(step.kind)||!Number.isInteger(step.durationMinutes)||step.durationMinutes<1||step.durationMinutes>1440||typeof step.released!=='boolean'||(step.kind==='active'&&step.released)))throw new Error('Give every step a name and a positive whole-minute duration. Only processing can release your time.');
-   steps=steps.map(step=>({label:step.label.trim(),kind:step.kind,durationMinutes:step.durationMinutes,released:step.released}));duration=String(steps.reduce((total,step)=>total+step.durationMinutes,0));
+   for (const step of steps) {
+    const ids=step.allowedOverlapServiceIds;
+    if(ids!==undefined && (!step.released || !Array.isArray(ids) || ids.length>500 || ids.some(id=>typeof id!=='string'||!isUuid(id)))) throw new Error('Choose valid services for processing-time bookings.');
+    if(step.released && ids?.length===0) throw new Error('Choose at least one service for each processing window you open.');
+   }
+   steps=steps.map(step=>({label:step.label.trim(),kind:step.kind,durationMinutes:step.durationMinutes,released:step.released,...(step.allowedOverlapServiceIds?{allowedOverlapServiceIds:[...new Set(step.allowedOverlapServiceIds)].sort()}: {})}));duration=String(steps.reduce((total,step)=>total+step.durationMinutes,0));
   }else steps=[{label:'Service',kind:'active',durationMinutes:Number(duration),released:false}];
   const price=String(form.get('price')??'');
   if(form.get('actionVersion')!=='1' || !isUuid(requestKey)) throw new Error('Refresh this page before trying again.');

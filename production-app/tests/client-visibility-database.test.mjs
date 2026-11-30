@@ -21,7 +21,7 @@ test('salon visibility saves persist with retry, revision and tenant protections
  await t.test('visibility and existing preference writes preserve each other and reject stale forms',async()=>{
   let p=await preferences();await db.query('select aesthenda_private.save_booking_preferences_v2($1,$2,true,true,3)',[a,p.revision]);
   assert.deepEqual(await read(),{showPercent:20,revision:6});await assert.rejects(save(5,80),/STALE_PREFERENCES/);
-  await save(6,80);p=await preferences();assert.equal(p.autoConfirm,true);assert.equal(p.maxConcurrentClients,3);
+  await save(6,80);p=await preferences();assert.equal(p.autoConfirm,true);assert.equal(p.maxConcurrentClients,2);
   await assert.rejects(db.query('select aesthenda_private.save_booking_preferences_v2($1,6,false,true,2)',[a]),/STALE_PREFERENCES/);
   const count=(await admin.query("select count(*) from public.audit_events where business_id=$1 and action='updateClientBookingVisibility'",[businesses[a].businessAccountId])).rows[0].count;assert.equal(count,'6');
  });

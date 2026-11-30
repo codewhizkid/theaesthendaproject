@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 import {WorkspacePage,WorkspacePanel} from '@/components/layout/workspace-page';
 import {PopupActions} from '@/components/calendar/dialog-actions';
 import {calendarHref,type CalendarContext} from '@/lib/calendar/navigation';

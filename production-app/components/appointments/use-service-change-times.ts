@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import {useEffect,useState} from 'react';
 import {loadServiceChangeTimes,type AvailableTimes} from '@/app/appointments/lookup-actions';
