@@ -1,3 +1,4 @@
+import {bookingShareCookie, bookingShareId, publicBookingOwner} from '@/lib/public-booking-config';
 import {appCookieSecure,appSignInRedirect} from '@/lib/app-origin';
 import {previewAccess} from '@/lib/preview-access';
 import {clientRememberCookie,clientSessionCookieOptions} from '@/lib/client-access/session';
@@ -7,13 +8,30 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
-  const access = await previewAccess(request.headers.get('authorization'), process.env);
+  const path = request.nextUrl.pathname;
+  const shareId = path.split('/')[2] ?? '';
+  const publicPage = path === `/book/${shareId}` && bookingShareId(shareId) && !!publicBookingOwner(shareId);
+  const hasPublicBooking = !!process.env.AESTHENDA_PUBLIC_BOOKING_OWNERS;
+  if (publicPage) {
+    const response = NextResponse.next({request});
+    response.headers.set('Cache-Control', 'private, no-store');
+    if (request.nextUrl.searchParams.get('embed') !== '1') {
+      response.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
+    }
+    return response;
+  }
+  if (hasPublicBooking && path.startsWith('/_next/static/') && ['GET', 'HEAD'].includes(request.method)) {
+    return NextResponse.next({request});
+  }
+  const guestShare = request.cookies.get(bookingShareCookie)?.value ?? '';
+  const publicGuest = (path === '/guest' || path === '/guest/verify') &&
+    bookingShareId(guestShare) && !!publicBookingOwner(guestShare);
+  const access = publicGuest ? 'allow' : await previewAccess(request.headers.get('authorization'), process.env);
   if (access !== 'allow') return new NextResponse(access === 'unconfigured' ? 'Testing access is not configured.' : 'Private Aesthenda testing site.', {
     status: access === 'unconfigured' ? 503 : 401,
     headers: {'Cache-Control': 'private, no-store', ...(access === 'deny' ? {'WWW-Authenticate': 'Basic realm="Aesthenda preview", charset="UTF-8"'} : {})},
   });
   let response = NextResponse.next({ request });
-  const path = request.nextUrl.pathname;
   if(path==='/guest'||path.startsWith('/guest/')){response.headers.set('Cache-Control','private, no-store');response.headers.set('Referrer-Policy','no-referrer');return response;}
   if(path==='/client'||path.startsWith('/client/')){
     const config=getSupabasePublicConfig();

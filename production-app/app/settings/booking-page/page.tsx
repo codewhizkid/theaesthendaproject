@@ -1,4 +1,7 @@
-import Link from 'next/link';
+import {BookingShareControls} from '@/components/booking-preview/booking-share-controls';
+import {publicBookingShareForOwner} from '@/lib/public-booking-config';
+import {guestConfigured} from '@/lib/guest-booking/runtime';
+import {appOrigin} from '@/lib/app-origin';
 import {redirect} from 'next/navigation';
 import {requireUser} from '@/lib/supabase/require-user';
 import {readBusinessSetup} from '@/lib/business/persistence';
@@ -20,12 +23,15 @@ export default async function BookingPageDesignPage() {
   ]);
   if (!design) throw new Error('Booking page design is unavailable for this salon.');
 
+  const shareId = guestConfigured() ? publicBookingShareForOwner(user.id) : undefined;
+  const shareUrl = shareId ? new URL(`/book/${shareId}`, appOrigin(process.env)).href : undefined;
+
   return (
     <WorkspacePage
       title="Booking page design"
       businessName={business.businessName}
       description="Choose the colors and type your clients will see when they book."
-      action={<Link className="aw-secondary" href="/booking-preview">Preview booking page</Link>}
+      action={<BookingShareControls url={shareUrl}/>}
       wide
     >
       <BookingThemeEditor design={design} salonName={business.businessName}

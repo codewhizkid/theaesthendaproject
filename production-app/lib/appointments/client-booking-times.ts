@@ -1,0 +1,16 @@
+import 'server-only';
+import {readSlots} from '@/lib/appointments/persistence';
+import {readClientBookingVisibility} from '@/lib/appointments/client-visibility-persistence';
+import {visibleClientSlots} from '@/lib/appointments/client-visibility';
+import {uuid,validDate} from '@/lib/appointments/input';
+import type {AvailableTimes} from '@/app/appointments/lookup-actions';
+export async function readClientBookingTimes(owner:string,serviceId:string,date:string):Promise<AvailableTimes>{
+ if(typeof serviceId!=='string'||!uuid(serviceId)||typeof date!=='string'||!validDate(date))return {result:null,message:'Choose a service and a valid date.'};
+ try{
+  const [result,visibility]=await Promise.all([readSlots(owner,serviceId,date),readClientBookingVisibility(owner)]);
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:result.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  if(date<today)return {result:null,message:'Choose today or a future date.'};
+  // Full slot lists stay server-side; client cannot choose a different percentage.
+  return {result:{...result,slots:visibleClientSlots(result.slots.filter(slot=>Date.parse(slot.startAt)>Date.now()),visibility.showPercent)},message:''};
+ }catch{return {result:null,message:'Available times could not be loaded. Please try again.'};}
+}
