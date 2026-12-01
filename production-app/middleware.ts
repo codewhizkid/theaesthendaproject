@@ -26,7 +26,8 @@ export async function middleware(request: NextRequest) {
   const guestShare = request.cookies.get(bookingShareCookie)?.value ?? '';
   const publicGuest = (path === '/guest' || path === '/guest/verify') &&
     bookingShareId(guestShare) && !!publicBookingOwner(guestShare);
-  const access = publicGuest ? 'allow' : await previewAccess(request.headers.get('authorization'), process.env);
+  const publicVerification = hasPublicBooking && path === '/guest/verify';
+  const access = publicGuest || publicVerification ? 'allow' : await previewAccess(request.headers.get('authorization'), process.env);
   if (access !== 'allow') return new NextResponse(access === 'unconfigured' ? 'Testing access is not configured.' : 'Private Aesthenda testing site.', {
     status: access === 'unconfigured' ? 503 : 401,
     headers: {'Cache-Control': 'private, no-store', ...(access === 'deny' ? {'WWW-Authenticate': 'Basic realm="Aesthenda preview", charset="UTF-8"'} : {})},

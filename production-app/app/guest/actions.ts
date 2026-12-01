@@ -1,5 +1,5 @@
 'use server';
-import {bookingShareCookie, publicBookingOwner} from '@/lib/public-booking-config';
+import {bookingShareCookie, bookingShareId, publicBookingOwner} from '@/lib/public-booking-config';
 import {appCookieSecure} from '@/lib/app-origin';
 import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
@@ -9,6 +9,7 @@ import {uuid,validDate} from '@/lib/appointments/input';
 import {guestSecret,hashGuestSecret,normalizeGuestEmail} from '@/lib/guest-booking/verification';
 import {accountBookingConfigured,guestConfigured,guestCookie,guestHash,guestQuery,guestOperation,guestError,encryptGuestToken,decryptGuestToken} from '@/lib/guest-booking/runtime';
 import {dispatchBookingConfirmation} from '@/lib/guest-booking/confirmation';
+import {sealGuestResume, openGuestResume} from '@/lib/guest-booking/email-resume';
 import {deliverGuestVerification} from '@/lib/guest-booking/resend';
 export type GuestActionState={message:string};
 export async function startGuestBooking(_previous:GuestActionState,form:FormData):Promise<GuestActionState>{
@@ -38,9 +39,39 @@ async function beginBooking(owner: string, form: FormData, shareId?: string): Pr
  }catch(error){return {message:guestError(error)};}redirect(mode==='guest'?'/guest':'/client/booking');
 }
 export async function requestGuestEmail(_previous:GuestActionState,form:FormData):Promise<GuestActionState>{
- try{const token=guestSecret();const email=normalizeGuestEmail(String(form.get('email')||''));const result=await guestOperation<{state:string;challengeId:string;email:string;encryptedToken:string}>('email',{firstName:String(form.get('firstName')||''),lastName:String(form.get('lastName')||''),phone:String(form.get('phone')||''),email,updatesEmail:form.get('updatesEmail')==='on',tokenHash:hashGuestSecret(token),encryptedToken:encryptGuestToken(token)});if(result.state==='expired')return {message:'Your hold expired. Return to booking to check availability again.'};if(result.state==='verified'){revalidatePath('/guest');return {message:'Your email is already verified.'};}const delivery=await deliverGuestVerification({challengeId:result.challengeId,email:result.email,token:decryptGuestToken(result.encryptedToken)});if(delivery.status==='setup_required')return {message:'Email sending is not ready. No email has been sent.'};await guestOperation('email_result',{challengeId:result.challengeId,status:delivery.status});revalidatePath('/guest');return {message:delivery.status==='accepted'?'The email service accepted your request. Check your inbox for the verification link and open it in this browser.':delivery.status==='pending'?'We’re checking whether your email request went through. Wait a minute before retrying.':'The email service could not accept your request. Please try again later.'};}catch(error){return {message:guestError(error)};}
+ try{const token=guestSecret();const email=normalizeGuestEmail(String(form.get('email')||''));const result=await guestOperation<{state:string;challengeId:string;email:string;encryptedToken:string}>('email',{firstName:String(form.get('firstName')||''),lastName:String(form.get('lastName')||''),phone:String(form.get('phone')||''),email,updatesEmail:form.get('updatesEmail')==='on',tokenHash:hashGuestSecret(token),encryptedToken:encryptGuestToken(token)});if(result.state==='expired')return {message:'Your hold expired. Return to booking to check availability again.'};if(result.state==='verified'){revalidatePath('/guest');return {message:'Your email is already verified.'};}const verificationToken=decryptGuestToken(result.encryptedToken);
+const cookieStore=await cookies();
+const shareId=cookieStore.get(bookingShareCookie)?.value ?? '';
+const sessionSecret=cookieStore.get(guestCookie)?.value ?? '';
+const resume=bookingShareId(shareId)&&publicBookingOwner(shareId)
+ ? sealGuestResume(process.env.AESTHENDA_GUEST_TOKEN_KEY,verificationToken,shareId,sessionSecret)
+ : undefined;
+const delivery=await deliverGuestVerification({challengeId:result.challengeId,email:result.email,token:verificationToken,resume});if(delivery.status==='setup_required')return {message:'Email sending is not ready. No email has been sent.'};await guestOperation('email_result',{challengeId:result.challengeId,status:delivery.status});revalidatePath('/guest');return {message:delivery.status==='accepted'?'The email service accepted your request. Check your inbox for the verification link and open it in this browser.':delivery.status==='pending'?'We’re checking whether your email request went through. Wait a minute before retrying.':'The email service could not accept your request. Please try again later.'};}catch(error){return {message:guestError(error)};}
 }
-export async function verifyGuestEmail(_previous:GuestActionState,form:FormData):Promise<GuestActionState>{try{const result=await guestOperation<{state:string}>('verify',{tokenHash:hashGuestSecret(String(form.get('token')||''))});if(result.state!=='verified')return {message:result.state==='expired'?'Your time hold expired. Check availability again.':'This link could not be verified. Use the most recent link in the browser where you started booking.'};}catch(error){return {message:guestError(error)};}redirect('/guest');}
+export async function verifyGuestEmail(_previous: GuestActionState, form: FormData): Promise<GuestActionState> {
+ const token = String(form.get('token') ?? '');
+ if (!/^[a-f0-9]{64}$/.test(token)) return {message:'Open the complete link from your verification email, or request a fresh one.'};
+ const resumeValue = String(form.get('resume') ?? '');
+ try {
+  if (!guestConfigured()) throw Error('GUEST_SETUP_REQUIRED');
+  const resume = resumeValue ? openGuestResume(process.env.AESTHENDA_GUEST_TOKEN_KEY, token, resumeValue) : null;
+  if (resume && !publicBookingOwner(resume.shareId)) throw Error('SESSION_UNAVAILABLE');
+  const result = await guestQuery<{state:string}>('guest_booking_v1', [
+   resume ? hashGuestSecret(resume.secret) : await guestHash(), 'verify', JSON.stringify({tokenHash:hashGuestSecret(token)}),
+  ]);
+  if (result.state === 'expired') return {message:'Your time hold expired. Return to booking and choose a new time.'};
+  if (result.state !== 'verified') return {message:'This link is no longer valid. Request a fresh link from your booking.'};
+  if (resume) {
+   const store = await cookies();
+   const options = {httpOnly:true,sameSite:'lax' as const,secure:appCookieSecure(process.env),maxAge:86400};
+   store.set(guestCookie,resume.secret,{...options,path:'/'});
+   store.set(bookingShareCookie,resume.shareId,{...options,path:'/guest'});
+  }
+ } catch {
+  return {message:'This link could not be verified. Try opening the most recent email link or return to the browser where you started booking.'};
+ }
+ redirect('/guest');
+}
 export async function confirmGuestBooking(_previous:GuestActionState,form:FormData):Promise<GuestActionState>{try{const result=await guestOperation<{state:string}>('confirm',{policyId:String(form.get('policyId')||''),accepted:form.get('acceptTerms')==='on'});if(result.state!=='booked')return {message:result.state==='review_required'?'Please contact your salon to review your details. No appointment or additional client profile was created.':result.state==='policy_changed'?'The salon’s terms changed. Restart booking to review the current terms.':result.state==='expired'?'Your hold expired. Check availability again.':'Your service or time changed. Check availability again.'};await dispatchBookingConfirmation();revalidatePath('/calendar');revalidatePath('/appointments');revalidatePath('/clients');revalidatePath('/guest');return {message:'Your booking was saved.'};}catch(error){return {message:guestError(error)};}}
 export async function releaseGuestBooking(previous:GuestActionState):Promise<GuestActionState>{void previous;try{await guestOperation('release');(await cookies()).set(guestCookie,'',{path:'/',maxAge:0,httpOnly:true,sameSite:'lax'});revalidatePath('/guest');return {message:'Your time hold has been released.'};}catch(error){return {message:guestError(error)};}}
 export async function saveGuestTerms(_previous:GuestActionState,form:FormData):Promise<GuestActionState>{const user=await requireUser();if(form.get('noPaymentRequired')!=='on')return {message:'Only enable this checkout for bookings that need no online payment. Payment collection is not connected.'};try{await guestQuery('save_guest_policy_v1',[user.id,String(form.get('terms')||'')]);return {message:'Guest booking terms saved. Each booking requires explicit acceptance.'};}catch(error){return {message:guestError(error)};}}
