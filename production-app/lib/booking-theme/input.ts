@@ -66,11 +66,11 @@ function contrast(a: string, b: string) {
 
 export function bookingThemeContrastIssue(theme: BookingTheme) {
   if (contrast(theme.headerText, theme.background) < 4.5) {
-    return 'Choose a header text color with more contrast against the page background.';
+    return 'Header text may be hard to read against the page background.';
   }
   if (contrast(theme.schedulerText, theme.background) < 4.5 ||
       contrast(theme.schedulerText, theme.schedulerBackground) < 4.5) {
-    return 'Choose a booking text color that is readable on both the page and the cards.';
+    return 'Booking text may be hard to read on the page background or booking cards.';
   }
   return null;
 }
@@ -88,8 +88,6 @@ export function parseBookingTheme(value: unknown): BookingTheme {
     if (!color) throw new Error(`Enter a six digit hex color for ${label.toLowerCase()}.`);
     theme[key] = color;
   }
-  const issue = bookingThemeContrastIssue(theme);
-  if (issue) throw new Error(issue);
   return theme;
 }
 

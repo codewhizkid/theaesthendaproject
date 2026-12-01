@@ -34,7 +34,7 @@ export function BookingThemeEditor({design, salonName, professionalName, service
     preview[key] = color ?? design.theme[key];
     if (!color) invalidHex = true;
   }
-  const issue = invalidHex ? 'Enter a hex color like #705C76 for each field.' : bookingThemeContrastIssue(preview);
+  const contrastWarning = invalidHex ? null : bookingThemeContrastIssue(preview);
   const changed = invalidHex || draft.fontFamily !== design.theme.fontFamily ||
     BOOKING_COLOR_FIELDS.some(({key}) => preview[key] !== design.theme[key]);
   const applyTheme = changed || design.revision > 0;
@@ -93,11 +93,12 @@ export function BookingThemeEditor({design, salonName, professionalName, service
                 ))}
               </select>
             </label>
-            {issue && <p className={styles.issue} role="status">{issue}</p>}
+            {invalidHex && <p className={styles.issue} role="status">Enter a hex color like #705C76 for each field.</p>}
+            {contrastWarning && <p className={styles.note} role="status"><strong>Contrast warning.</strong> {contrastWarning} You can still save this design.</p>}
             <div className={styles.actions}>
               <button className="aw-secondary" type="button" disabled={!changed}
                 onClick={() => setDraft(design.theme)}>Undo edits</button>
-              <button className="aw-primary" type="submit" disabled={!!issue || !changed}>
+              <button className="aw-primary" type="submit" disabled={invalidHex || !changed}>
                 {pending ? 'Saving…' : 'Save design'}
               </button>
             </div>
