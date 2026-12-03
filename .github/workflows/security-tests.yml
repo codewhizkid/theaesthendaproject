@@ -1,0 +1,29 @@
+name: Aesthenda security tests
+on:
+  push:
+    branches: [security-test-workflow]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: production-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: production-app/package-lock.json
+      - id: install
+        run: npm ci
+      - run: npm run test:unit
+      - id: postgres
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: docker pull postgres:16
+      - run: npm run test:database
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
