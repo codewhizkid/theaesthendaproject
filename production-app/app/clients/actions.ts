@@ -2,8 +2,8 @@
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {requireUser} from '@/lib/supabase/require-user';
-import {calendarHref,calendarActionContext} from '@/lib/calendar/navigation';
-import {validDate,uuid} from '@/lib/appointments/input';
+import {bookingHref,bookingSelections,calendarHref,calendarActionContext} from '@/lib/calendar/navigation';
+import {uuid} from '@/lib/appointments/input';
 import {parseClient} from '@/lib/clients/input';
 import {saveClient,clientContactMatches,setClientDeleted} from '@/lib/clients/persistence';
 export type ClientActionState={message:string;matches?:{id:string;name:string}[]};
@@ -22,8 +22,15 @@ export async function saveClientAction(_previous:ClientActionState,form:FormData
  }
  revalidatePath('/clients');revalidatePath(`/clients/${id}`);
  revalidatePath('/calendar');const calendar=calendarActionContext(form);const returnAppointment=String(form.get('returnAppointment')??'');
- if(form.get('afterSave')==='book'&& !calendar)redirect(`/appointments?client=${id}`);
- if(calendar&&(form.get('afterSave')==='book'||form.get('returnToBooking')==='yes'&&form.get('afterSave')!=='profile')){const date=String(form.get('bookDate')??''),service=String(form.get('bookService')??''),minute=String(form.get('bookMinute')??''),gapEnd=String(form.get('bookGapEnd')??'');redirect(calendarHref(calendar,'book',{client:id,date:validDate(date)?date:undefined,service:uuid(service)?service:undefined,minute:/^\d{1,4}$/.test(minute)&&Number(minute)<1440?minute:undefined,gapEnd:/^\d{1,4}$/.test(gapEnd)&&Number(gapEnd)<=1440?gapEnd:undefined}));}
+ if(form.get('afterSave')==='book'||(form.get('returnToBooking')==='yes'&&form.get('afterSave')!=='profile')){
+  const selection=bookingSelections({
+   client:id, date:String(form.get('bookDate')??''), service:String(form.get('bookService')??''),
+   minute:String(form.get('bookMinute')??''),
+  });
+  if(!calendar)redirect(bookingHref(selection));
+  const gapEnd=String(form.get('bookGapEnd')??'');
+  redirect(calendarHref(calendar,'book',{...selection,gapEnd:/^\d{1,4}$/.test(gapEnd)&&Number(gapEnd)<=1440?gapEnd:undefined}));
+ }
  redirect(calendar?calendarHref(calendar,'client',{id,saved:'1',returnAppointment}):`/clients/${id}?saved=1`);
 }
 

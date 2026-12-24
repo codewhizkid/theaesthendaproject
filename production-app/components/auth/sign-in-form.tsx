@@ -68,21 +68,25 @@ export function SignInForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="flex rounded-xl border border-slate-700 bg-slate-950 p-1">
+      <div className="flex rounded-xl border border-[#e5ded6] bg-[#f7f3ed] p-1">
         <button
           type="button"
+          disabled={loading}
+          aria-pressed={mode === "sign_in"}
           onClick={() => setMode("sign_in")}
           className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition ${
-            mode === "sign_in" ? "bg-cyan-500 text-slate-950" : "text-slate-300"
+            mode === "sign_in" ? "bg-[#dce5d9] text-[#382b3c]" : "text-[#665e68]"
           }`}
         >
           Sign in
         </button>
         <button
           type="button"
+          disabled={loading}
+          aria-pressed={mode === "sign_up"}
           onClick={() => setMode("sign_up")}
           className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition ${
-            mode === "sign_up" ? "bg-cyan-500 text-slate-950" : "text-slate-300"
+            mode === "sign_up" ? "bg-[#dce5d9] text-[#382b3c]" : "text-[#665e68]"
           }`}
         >
           Sign up
@@ -90,7 +94,7 @@ export function SignInForm() {
       </div>
 
       <div>
-        <label htmlFor="email" className="mb-2 block text-sm font-medium text-slate-200">
+        <label htmlFor="email" className="mb-2 block text-sm font-medium">
           Email
         </label>
         <input
@@ -98,7 +102,7 @@ export function SignInForm() {
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none ring-0 transition focus:border-cyan-400"
+          className="w-full rounded-xl border border-[#998e98] bg-white px-3 py-2.5 text-sm placeholder:text-[#716b73] focus:border-[#78617e] autofill:shadow-[inset_0_0_0_100px_#f7f3ed] autofill:[-webkit-text-fill-color:#382b3c]"
           placeholder="professional@business.com"
           autoComplete="email"
           required
@@ -106,7 +110,7 @@ export function SignInForm() {
       </div>
 
       <div>
-        <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-200">
+        <label htmlFor="password" className="mb-2 block text-sm font-medium">
           Password
         </label>
         <input
@@ -114,7 +118,7 @@ export function SignInForm() {
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none ring-0 transition focus:border-cyan-400"
+          className="w-full rounded-xl border border-[#998e98] bg-white px-3 py-2.5 text-sm placeholder:text-[#716b73] focus:border-[#78617e] autofill:shadow-[inset_0_0_0_100px_#f7f3ed] autofill:[-webkit-text-fill-color:#382b3c]"
           placeholder="••••••••"
           autoComplete={mode === "sign_up" ? "new-password" : "current-password"}
           required
@@ -124,7 +128,7 @@ export function SignInForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-[#382b3c] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#523e56] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading
           ? mode === "sign_up"
@@ -135,8 +139,8 @@ export function SignInForm() {
             : "Sign in"}
       </button>
 
-      <p role="status" className="text-sm text-slate-300">{message}</p>
-      <div className="flex flex-wrap gap-4 text-sm text-cyan-400">
+      <p role="status" className="text-sm text-[#665e68]">{message}</p>
+      <div className="flex flex-wrap gap-4 text-sm text-[#506451] underline underline-offset-4">
         <Link href="/auth/recover">Forgot password?</Link>
         <Link href="/auth/resend-confirmation">Resend confirmation email</Link>
       </div>

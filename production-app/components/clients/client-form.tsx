@@ -6,7 +6,7 @@ import {emptyPreferences,clientEmailError,clientPhoneError,type ClientRecord,typ
 import {PopupActions} from '@/components/calendar/dialog-actions';
 import {useCalendarWorkspaceBusy} from '@/components/calendar/workspace-busy';
 import {CalendarContextFields} from '@/components/calendar/context-fields';
-import {calendarHref,type CalendarContext,type AppointmentSearch} from '@/lib/calendar/navigation';
+import {bookingHref,calendarHref,type CalendarContext,type AppointmentSearch} from '@/lib/calendar/navigation';
 const field='mt-2 w-full min-h-11 rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900';
 export function ClientForm({requestKey,client,calendar,appointmentId,booking,onPendingChange}:{onPendingChange?:(pending:boolean)=>void;requestKey:string;client?:ClientRecord;calendar?:CalendarContext;appointmentId?:string;booking?:AppointmentSearch}) {
  const [state,action,pending]=useActionState(saveClientAction,{message:''});const formId=useId();useCalendarWorkspaceBusy(pending);
@@ -42,7 +42,7 @@ export function ClientForm({requestKey,client,calendar,appointmentId,booking,onP
  <p className="text-sm text-stone-600">Automatic messaging is not connected yet.</p>
  </section>
  <label className="block">Private notes (optional)<textarea name="notes" className={field} defaultValue={client?.notes} rows={4} maxLength={2000}/></label>
- {state.matches&&state.matches.length>0&&<section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4"><h3 className="font-semibold">Existing client found</h3>{state.matches.map(match=><Link className="block underline" key={match.id} href={calendar?booking?calendarHref(calendar,'book',{...booking,client:match.id}):calendarHref(calendar,'client',{id:match.id,returnAppointment:appointmentId}):`/clients/${match.id}`}>{booking?'Use existing client: ': 'Open profile: '}{match.name}</Link>)}<label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="duplicateReviewed"/>Create a separate profile using these shared contact details</label></section>}
- </fieldset><PopupActions><button form={formId} name="afterSave" value="profile" disabled={pending} className="ac-button ac-primary">{pending?'Saving…':"Save client's information"}</button><button form={formId} name="afterSave" value="book" disabled={pending} className="ac-button">Save & book appointment</button></PopupActions><p role="alert">{state.message}</p>
+ {state.matches&&state.matches.length>0&&<section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4"><h3 className="font-semibold">Existing client found</h3>{state.matches.map(match=><Link className="block underline" key={match.id} href={calendar?booking?calendarHref(calendar,'book',{...booking,client:match.id}):calendarHref(calendar,'client',{id:match.id,returnAppointment:appointmentId}):booking?bookingHref({...booking,client:match.id}):`/clients/${match.id}`}>{booking?'Use existing client: ': 'Open profile: '}{match.name}</Link>)}<label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="duplicateReviewed"/>Create a separate profile using these shared contact details</label></section>}
+ </fieldset><PopupActions>{booking&&!calendar?<button form={formId} name="afterSave" value="book" disabled={pending} className="ac-button ac-primary">{pending?'Saving…':'Save & continue booking'}</button>:<><button form={formId} name="afterSave" value="profile" disabled={pending} className="ac-button ac-primary">{pending?'Saving…':"Save client's information"}</button><button form={formId} name="afterSave" value="book" disabled={pending} className="ac-button">Save & book appointment</button></>}</PopupActions><p role="alert">{state.message}</p>
  </form>;
 }

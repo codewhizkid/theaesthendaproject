@@ -16,7 +16,7 @@ try{
  const connectionString=base+'/aesthenda_setup_test';const db=new pg.Client({connectionString});await db.connect();try{await db.query('create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key);alter default privileges grant execute on functions to anon,authenticated');}finally{await db.end();}
  const env={AESTHENDA_MIGRATION_DATABASE_URL:connectionString,AESTHENDA_TEST_DATABASE_URL:connectionString};
  run(['scripts/migrate.mjs'],env);run(['scripts/migrate.mjs'],env);
- for(const suite of ['setup','services','clients','availability','date-hours','appointments','reschedule','calendar-changes','blocks','calendar-undo','client-preferences-status','processing','workflow','client-visibility','client-identity','guest-booking','owner-confirmation'])run(['--test',`tests/${suite}-database.test.mjs`],env);
+ for(const suite of ['setup','services','clients','availability','date-hours','appointments','reschedule','change-service','calendar-changes','blocks','calendar-undo','client-preferences-status','processing','workflow','client-visibility','client-identity','guest-booking','owner-confirmation'])run(['--test',`tests/${suite}-database.test.mjs`],env);
  console.log('PASS: disposable PostgreSQL migrations/replay and all database suites.');
 }catch(error){console.error(error.message);process.exitCode=1;}
 finally{if(started)execFileSync(path.join(bin,'pg_ctl'),['-D',dir,'-m','immediate','-w','stop'],{stdio:'pipe'});await rm(dir,{recursive:true,force:true});}

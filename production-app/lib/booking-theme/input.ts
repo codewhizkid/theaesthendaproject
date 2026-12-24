@@ -29,18 +29,18 @@ export const DEFAULT_BOOKING_THEME: BookingTheme = {
 };
 
 export const BOOKING_THEME_PRESETS: {name: string; theme: BookingTheme}[] = [
-  {name: 'Studio neutral', theme: DEFAULT_BOOKING_THEME},
-  {name: 'Olive & oat', theme: {
-    background: '#EEEAE0', schedulerBackground: '#FFFCF5', headerText: '#302D22',
-    schedulerText: '#403C30', accentColor: '#6B6346', fontFamily: 'sans',
+  {name: 'Plum Silk', theme: DEFAULT_BOOKING_THEME},
+  {name: 'Sea Glass', theme: {
+    background: '#C5E9DF', schedulerBackground: '#F3FFFB', headerText: '#083F40',
+    schedulerText: '#164746', accentColor: '#00685F', fontFamily: 'manrope',
   }},
-  {name: 'Soft blush', theme: {
-    background: '#F8EFEB', schedulerBackground: '#FFFCFA', headerText: '#48383C',
-    schedulerText: '#534549', accentColor: '#E7A4AE', fontFamily: 'serif',
+  {name: 'Blood Orange', theme: {
+    background: '#FFD3A8', schedulerBackground: '#FFF5E6', headerText: '#72172C',
+    schedulerText: '#52232A', accentColor: '#B32A12', fontFamily: 'lora',
   }},
-  {name: 'Color pop', theme: {
-    background: '#F5F1F8', schedulerBackground: '#FFFFFF', headerText: '#302642',
-    schedulerText: '#4F475C', accentColor: '#6940D5', fontFamily: 'sans',
+  {name: 'Midnight', theme: {
+    background: '#0C1329', schedulerBackground: '#192746', headerText: '#F6F8FF',
+    schedulerText: '#DEE8FF', accentColor: '#70E6FF', fontFamily: 'sans',
   }},
 ];
 

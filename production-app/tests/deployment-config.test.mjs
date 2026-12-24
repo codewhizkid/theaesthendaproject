@@ -41,5 +41,9 @@ test('hosted preflight rejects missing secrets, wrong project and unsafe origins
  assert.deepEqual(hostedPreviewErrors({}),[]);
  const valid={VERCEL:'1',AESTHENDA_HOSTED_PREVIEW:'1',AESTHENDA_STAGING:'1',NEXT_PUBLIC_SUPABASE_URL:'https://srwjgtvmlrkdqtxetjuu.supabase.co',AESTHENDA_PUBLIC_ORIGIN:'https://preview.example.invalid',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'synthetic',AESTHENDA_DATABASE_URL:'postgresql://aesthenda_runtime.srwjgtvmlrkdqtxetjuu:synthetic@aws-0-us-east-1.pooler.supabase.com:5432/postgres',AESTHENDA_DATABASE_CA:'-----BEGIN CERTIFICATE-----\nsynthetic\n-----END CERTIFICATE-----',AESTHENDA_GUEST_TOKEN_KEY:'a'.repeat(64),RESEND_API_KEY:'synthetic-private-key',AESTHENDA_GUEST_EMAIL_FROM:'bookings@example.invalid'};
  assert.deepEqual(hostedPreviewErrors(valid),[]);
+ for (const replacement of ['', '.otherproject']) {
+  const db = valid.AESTHENDA_DATABASE_URL.replace('.srwjgtvmlrkdqtxetjuu', replacement);
+  assert.ok(hostedPreviewErrors({...valid,AESTHENDA_DATABASE_URL:db}).some(error=>error.includes('restricted staging')));
+ }
  for(const changes of [{AESTHENDA_HOSTED_PREVIEW:''},{AESTHENDA_PUBLIC_ORIGIN:'http://localhost:3190'},{NEXT_PUBLIC_SUPABASE_URL:'https://original-project.supabase.co'},{AESTHENDA_DATABASE_CA:''},{AESTHENDA_DATABASE_URL:'postgresql://postgres:private-password@pool.supabase.com/postgres'}]){const errors=hostedPreviewErrors({...valid,...changes});assert.ok(errors.length);assert.doesNotMatch(errors.join(' '),/private-password|synthetic-private-key/);}
 });

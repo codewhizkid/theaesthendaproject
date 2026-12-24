@@ -15,7 +15,17 @@ export function ServiceForm({requestKey,service,serviceTypes=[],overlapServices=
  const [category,setCategory]=useState(service?.serviceType??'');
  const [addingCategory,setAddingCategory]=useState(false);
  const [newCategory,setNewCategory]=useState('');
- const categories=[...new Set([...serviceTypes,...(service?.serviceType?[service.serviceType]:[])])].sort();
+ const [draftCategories,setDraftCategories]=useState<string[]>([]);
+ const categories=[...new Set([...serviceTypes,...(service?.serviceType?[service.serviceType]:[]),...draftCategories])].sort();
+ function saveCategoryName(){
+  const name=newCategory.trim();
+  if(!name||name.length>80)return;
+  const existing=categories.find(type=>type.toLowerCase()===name.toLowerCase());
+  if(!existing)setDraftCategories(items=>[...items,name]);
+  setCategory(existing??name);
+  setAddingCategory(false);
+  setNewCategory('');
+ }
  const total=steps.reduce((sum,step)=>sum+step.durationMinutes,0);const released=steps.filter(step=>step.released).reduce((sum,step)=>sum+step.durationMinutes,0);
  function change(index:number,update:Partial<ServiceStep>){setSteps(items=>items.map((step,i)=>i===index?{...step,...update}:step));}
  function move(index:number,direction:number){setSteps(items=>{const next=[...items];[next[index],next[index+direction]]=[next[index+direction],next[index]];return next;});}
@@ -26,9 +36,32 @@ export function ServiceForm({requestKey,service,serviceTypes=[],overlapServices=
  <div className="border-b border-stone-200 pb-3"><h2 className="font-serif text-2xl">1. Service details</h2><p className="mt-1 text-sm text-stone-600">What clients book and what you charge.</p></div>
  <label className="block">Service name<input className={field} name="name" required maxLength={160} placeholder="e.g. Color & finish" defaultValue={service?.name}/></label>
  <div className="space-y-2">
- <label className="block">Category<select className={field} name={addingCategory?undefined:'serviceType'} required={!addingCategory} value={category} onChange={event=>setCategory(event.target.value)} disabled={addingCategory}><option value="">Choose a category</option>{categories.map(type=><option key={type} value={type}>{type}</option>)}</select></label>
- {addingCategory?<div className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3"><label className="block">New category name<input autoFocus className={field} name="serviceType" required maxLength={80} placeholder="e.g. Color" value={newCategory} onChange={event=>setNewCategory(event.target.value)}/></label><p className="text-sm text-stone-600">This category will be saved with your service and available for other services.</p><button type="button" className={control} onClick={()=>setAddingCategory(false)}>Use a saved category instead</button></div>:<button type="button" className={`${control} bg-white`} aria-expanded={false} onClick={()=>setAddingCategory(true)}>＋ Add category</button>}
- {!categories.length&&!addingCategory&&<p className="text-sm text-stone-600">No categories yet. Add your first category below the dropdown.</p>}
+ <label className="block">Category<select className={field} name="serviceType" required value={category} onChange={event=>setCategory(event.target.value)} disabled={addingCategory}><option value="">Choose a category</option>{categories.map(type=><option key={type} value={type}>{type}</option>)}</select></label>
+ {addingCategory?(
+  <div className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
+   <label className="block">New category name
+    <input autoFocus className={field} required maxLength={80} placeholder="e.g. Color"
+     value={newCategory} onChange={event=>setNewCategory(event.target.value)}
+     onKeyDown={event=>{
+      if(event.key==='Enter'&&!event.nativeEvent.isComposing){
+       event.preventDefault();
+       saveCategoryName();
+      }
+     }}/>
+   </label>
+   <p className="text-sm text-stone-600">Save the service to make this category available for other services.</p>
+   <div className="flex flex-wrap gap-2">
+    <button type="button" className={`${control} bg-[#382b3c] text-white`} disabled={!newCategory.trim()} onClick={saveCategoryName}>Save Category Name</button>
+    <button type="button" className={control} onClick={()=>{setNewCategory('');setAddingCategory(false);}}>Cancel</button>
+   </div>
+  </div>
+ ):(
+  <>
+   <button type="button" className={`${control} bg-white`} aria-expanded={false} onClick={()=>setAddingCategory(true)}>＋ Add category</button>
+   {draftCategories.includes(category)&&<p role="status" className="text-sm text-stone-600">{category} selected. Save the service to reuse this category.</p>}
+   {!categories.length&&<p className="text-sm text-stone-600">No categories yet. Add your first category below the dropdown.</p>}
+  </>
+ )}
  </div>
  <label className="block">Description (optional)<textarea className={field} name="description" maxLength={2000} rows={2} defaultValue={service?.description}/></label>
  <label className="block">Fixed price (USD)<input className={field} name="price" type="number" min="0" max="999999.99" step="0.01" required defaultValue={service?(service.priceCents/100).toFixed(2):undefined}/></label>
@@ -70,7 +103,7 @@ export function ServiceForm({requestKey,service,serviceTypes=[],overlapServices=
  <div className="rounded-xl bg-[#e9eee5] p-4" role="status"><strong>Total visit: {total} minutes</strong><p className="mt-1 text-sm">Open processing windows: {released} min</p>{total>1440&&<p className="text-red-800">Keep the visit within 1,440 minutes.</p>}</div>
  
  {service&&<p className="text-sm text-stone-600">Changes apply to new bookings. Existing appointments keep their booked steps, timing and price.</p>}
- <div className="flex flex-wrap items-center gap-4 border-t border-stone-200 pt-5"><button disabled={pending||total<1||total>1440} className="aw-primary disabled:opacity-60">{pending?'Saving…':service?'Save service changes':'Save service'}</button><Link href={service?`/services/${service.id}`:'/services'} className="inline-flex min-h-11 items-center underline">Cancel</Link></div>
+ <div className="flex flex-wrap items-center gap-4 border-t border-stone-200 pt-5"><button disabled={pending||addingCategory||total<1||total>1440} className="aw-primary disabled:opacity-60">{pending?'Saving…':service?'Save service changes':'Save service'}</button><Link href={service?`/services/${service.id}`:'/services'} className="inline-flex min-h-11 items-center underline">Cancel</Link></div>
  </fieldset><p role="alert">{state.message}</p></form>;
 }
 export function ArchiveServiceForm({id}:{id:string}){

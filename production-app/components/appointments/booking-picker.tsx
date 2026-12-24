@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {searchBookingClients,type BookingClient,type ClientChoices} from '@/app/appointments/lookup-actions';
 import type {Service} from '@/lib/services/input';
-import {calendarHref,type CalendarContext} from '@/lib/calendar/navigation';
+import {bookingHref,calendarHref,type CalendarContext} from '@/lib/calendar/navigation';
 import {fitsProcessingWindow,type ProcessingWindow} from '@/lib/calendar/availability';
 import {displayTime} from '@/lib/availability/time-display';
 import {validDate} from '@/lib/appointments/input';
@@ -48,7 +48,7 @@ export function BookingPicker({initialClients,initialQuery,initialClient,service
  {!directory.clients.length&&<p className="py-4 text-sm">{query?'No matching clients. Create a profile below.':'No clients yet. Create your first profile below.'}</p>}
  {directory.clients.length>visibleCount&&<button type="button" className="min-h-11 underline" onClick={()=>setVisibleCount(count=>count+8)}>Show more clients</button>}{directory.hasMore&&<p className="mt-2 text-sm text-stone-600">Keep typing to narrow the results.</p>}
  </>}</div></>}
- <Link className={`mt-2 inline-flex min-h-11 items-center underline ${saving?'pointer-events-none opacity-50':''}`} aria-disabled={saving||undefined} tabIndex={saving?-1:undefined} scroll={calendar?false:undefined} href={calendar?calendarHref(calendar,'newclient',{client:client?.id,date,service:serviceId,minute:gap?String(gap.start):chosenMinute===undefined?undefined:String(chosenMinute),gapEnd:gap?String(gap.end):undefined}):'/clients?new=1'}>＋ New client</Link>
+ <Link className={`mt-2 inline-flex min-h-11 items-center underline ${saving?'pointer-events-none opacity-50':''}`} aria-disabled={saving||undefined} tabIndex={saving?-1:undefined} scroll={calendar?false:undefined} href={calendar?calendarHref(calendar,'newclient',{client:client?.id,date,service:serviceId,minute:gap?String(gap.start):chosenMinute===undefined?undefined:String(chosenMinute),gapEnd:gap?String(gap.end):undefined}):bookingHref({client:client?.id,date,service:serviceId,minute:chosenMinute?.toString()},true)}>＋ New client</Link>
  </section>
  <section className="ab-step" aria-labelledby="booking-service-title"><h2 id="booking-service-title" className="font-serif text-2xl">2. Service</h2>
  {selectedService&&!choosingService?<div className="ab-selected"><div><strong>{selectedService.name}</strong><p className="text-sm text-stone-600">{selectedService.durationMinutes} min · {(selectedService.priceCents/100).toLocaleString('en-US',{style:'currency',currency:selectedService.currency})}</p></div><button type="button" className="ac-button" onClick={()=>setChoosingService(true)}>Change<span className="sr-only"> service</span></button></div>:<>

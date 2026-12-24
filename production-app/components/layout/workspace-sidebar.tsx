@@ -7,7 +7,7 @@ import {DashboardIcon,type IconName} from './workspace-icons';
 const pages:{href:string;label:string;icon:IconName}[]=[
  {href:'/dashboard',label:'Today',icon:'today'},
  {href:'/calendar',label:'Calendar',icon:'calendar'},
- {href:'/appointments',label:'Appointments',icon:'calendar'},
+ {href:'/appointments',label:'Appointments',icon:'appointments'},
  {href:'/clients',label:'Clients',icon:'clients'},
  {href:'/services',label:'Services',icon:'services'},
  {href:'/availability',label:'Availability',icon:'clock'},

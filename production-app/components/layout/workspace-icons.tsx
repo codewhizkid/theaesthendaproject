@@ -1,7 +1,8 @@
 import type {ReactNode} from "react";
-export type IconName = "today" | "calendar" | "clients" | "services" | "clock" | "link" | "payment" | "mail" | "chart" | "settings" | "arrow" | "plus" | "leaf";
+export type IconName = "today" | "appointments" | "calendar" | "clients" | "services" | "clock" | "link" | "payment" | "mail" | "chart" | "settings" | "arrow" | "plus" | "leaf";
 const paths: Record<IconName, ReactNode> = {
   today: <><path d="m3 10 9-7 9 7v10H3Z" /><path d="M9 20v-7h6v7" /></>,
+  appointments: <><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></>,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 11h18m-13 4h2m4 0h2" /></>,
   clients: <><circle cx="9" cy="8" r="3" /><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4" /></>,
   services: <><path d="M3 4h9l9 9-8 8-10-9Z" /><circle cx="8" cy="9" r="1" /></>,

@@ -8,7 +8,7 @@ import {notFound} from 'next/navigation';
 import {requireUser} from '@/lib/supabase/require-user';
 import {readAppointments,readClientAppointments,readAppointmentNeighbors} from '@/lib/appointments/persistence';
 import {readClients} from '@/lib/clients/persistence';
-import {uuid,appointmentTime,appointmentDate,type Appointment} from '@/lib/appointments/input';
+import {uuid,validDate,appointmentTime,appointmentDate,type Appointment} from '@/lib/appointments/input';
 import {AppointmentManagementActions} from './management-actions';
 import {AppointmentEmailStatus} from './email-status';
 import {ClientContact} from './client-contact';
@@ -51,5 +51,6 @@ export async function AppointmentDetailsWorkspace({params,searchParams,calendar}
  <section className="space-y-3 border-t border-stone-200 pt-5"><div className="flex items-center justify-between gap-3"><h2 className="font-serif text-2xl">Upcoming appointments</h2><Link className="underline" scroll={false} href={href({section:'upcoming'})}>See all<span className="sr-only"> upcoming appointments</span></Link></div>{next?card(next):<p className="text-sm text-stone-600">No later upcoming appointments.</p>}</section>
 </>;
  if(calendar)return <section className="ac-popup-content"><div className="space-y-6"><h1 className="font-serif text-3xl">Appointment details</h1>{content}</div></section>;
- return <WorkspacePage title="Appointment details" description={`${appointmentDate(a)} · ${appointmentTime(a)}`} backHref={`/calendar?date=${date}`} backLabel="Calendar" narrow><WorkspacePanel>{content}</WorkspacePanel></WorkspacePage>;
+ const listDate=typeof query.fromDate==='string'&&validDate(query.fromDate)?query.fromDate:null;
+ return <WorkspacePage title="Appointment details" description={`${appointmentDate(a)} · ${appointmentTime(a)}`} backHref={listDate?`/appointments?fromDate=${listDate}`:`/calendar?date=${date}`} backLabel={listDate?'Appointments':'Calendar'} narrow><WorkspacePanel>{content}</WorkspacePanel></WorkspacePage>;
 }
