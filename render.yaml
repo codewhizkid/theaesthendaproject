@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Existing preview only. Supabase is external. Never replay migrations at deploy time.
+services:
+  - type: web
+    name: aesthenda-preview
+    runtime: node
+    repo: https://github.com/codewhizkid/theaesthendaproject
+    branch: aesthenda-render-preview
+    rootDir: production-app
+    region: virginia
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: >-
+      export AESTHENDA_PUBLIC_ORIGIN="$RENDER_EXTERNAL_URL" &&
+      npm ci --include=dev &&
+      node scripts/check-hosted-preview.mjs &&
+      npm run build -- --webpack
+    startCommand: >-
+      export AESTHENDA_PUBLIC_ORIGIN="$RENDER_EXTERNAL_URL" &&
+      npm run start -- --hostname 0.0.0.0 --port "$PORT"
+    envVars:
+      - key: AESTHENDA_HOSTED_PREVIEW
+        value: "1"
+      - key: AESTHENDA_STAGING
+        value: "1"
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://srwjgtvmlrkdqtxetjuu.supabase.co
+      # Keep the existing Node version, rollout settings and secrets in Render.
+      - key: AESTHENDA_ACCOUNT_BOOKING_READY
+        sync: false
+      - key: AESTHENDA_APPOINTMENT_EMAIL_READY
+        sync: false
+      - key: AESTHENDA_CLIENT_SIGNIN_READY
+        sync: false
+      - key: AESTHENDA_DATABASE_CA
+        sync: false
+      - key: AESTHENDA_DATABASE_URL
+        sync: false
+      - key: AESTHENDA_GUEST_BOOKING_READY
+        sync: false
+      - key: AESTHENDA_GUEST_EMAIL_FROM
+        sync: false
+      - key: AESTHENDA_GUEST_EMAIL_READY
+        sync: false
+      - key: AESTHENDA_GUEST_TOKEN_KEY
+        sync: false
+      - key: AESTHENDA_PREVIEW_ACCESS_KEY
+        sync: false
+      - key: AESTHENDA_PUBLIC_BOOKING_OWNERS
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: NODE_VERSION
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
